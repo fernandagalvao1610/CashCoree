@@ -1,0 +1,1456 @@
+<index.html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashCore — Smart Financial Control</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+            background-image: 
+                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 85% 10%, rgba(6, 182, 212, 0.08) 0%, transparent 35%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="cpu" class="w-5 h-5 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg tracking-tight text-white">Cash<span class="text-emerald-400">Core</span></span>
+                    <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-900 text-cyan-400 border border-slate-800">GLOBAL v2.2</span>
+                </div>
+            </div>
+
+            <!-- Controls: Language Switcher & Dashboard Actions -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1" title="Select language">
+                    <button type="button" onclick="setLanguage('pt')" id="lang-btn-pt" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all bg-emerald-500 text-slate-950">PT</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all text-slate-400 hover:text-white">EN</button>
+                    <button type="button" onclick="setLanguage('es')" id="lang-btn-es" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all text-slate-400 hover:text-white">ES</button>
+                    <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all text-slate-400 hover:text-white">FR</button>
+                    <button type="button" onclick="setLanguage('it')" id="lang-btn-it" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all text-slate-400 hover:text-white">IT</button>
+                </div>
+
+                <div id="header-controls" class="hidden items-center gap-2">
+                    <!-- Privacy Toggle -->
+                    <button type="button" onclick="togglePrivacyMode()" id="btn-privacy-toggle" class="p-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center justify-center" title="Ocultar/Mostrar Valores">
+                        <i data-lucide="eye" id="privacy-icon" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Month Filter -->
+                    <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-cyan-400 mr-2 hidden sm:block"></i>
+                        <input type="month" id="month-filter" onchange="renderDashboard()" class="bg-transparent text-xs sm:text-sm font-medium text-slate-200 focus:outline-none">
+                        <button type="button" onclick="clearMonthFilter()" id="btn-all-months" class="ml-1.5 text-[11px] font-semibold text-slate-400 hover:text-cyan-400 px-1.5 py-0.5 rounded bg-slate-800/80 transition-colors" data-i18n="all_months">
+                            Todos
+                        </button>
+                    </div>
+
+                    <!-- Export CSV -->
+                    <button type="button" onclick="exportToCSV()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden md:inline" data-i18n="export_btn">Exportar</span>
+                    </button>
+
+                    <!-- Demo Data -->
+                    <button type="button" onclick="askResetToDemo()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 transition-all flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline" data-i18n="demo_btn">Exemplo</span>
+                    </button>
+
+                    <!-- Clear All -->
+                    <button type="button" onclick="askClearAll()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/40 transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline" data-i18n="clear_btn">Limpar</span>
+                    </button>
+
+                    <!-- Logout -->
+                    <button type="button" onclick="handleLogout()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-amber-400 hover:border-amber-500/40 transition-all flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline" data-i18n="logout_btn">Sair</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- AUTH PORTAL & USER MANUAL -->
+    <section id="auth-portal" class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- LEFT COLUMN: USER MANUAL -->
+            <div class="lg:col-span-5 bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                <div class="space-y-5 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="manual_badge">Manual de Uso & Segurança</span>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white tracking-tight" data-i18n="manual_title">Como funciona o CashCore?</h2>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed" data-i18n="manual_subtitle">
+                            Leia estas instruções rápidas antes de solicitar seu acesso ao sistema financeiro.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 flex gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">01</div>
+                            <div>
+                                <h3 class="text-xs font-bold text-white" data-i18n="step1_title">Solicitação & Identificação</h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed" data-i18n="step1_desc">
+                                    Preencha seu nome, e-mail, senha forte e informe quem indicou ou o motivo de uso.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 flex gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">02</div>
+                            <div>
+                                <h3 class="text-xs font-bold text-white" data-i18n="step2_title">Aprovação Manual da Criadora</h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed" data-i18n="step2_desc">
+                                    Para blindar o sistema contra invasões, cada novo perfil passa pela análise manual da administradora antes de liberar o painel.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 flex gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">03</div>
+                            <div>
+                                <h3 class="text-xs font-bold text-white" data-i18n="step3_title">Conta Privada 100% Zerada</h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed" data-i18n="step3_desc">
+                                    Após aprovado, sua conta abre totalmente zerada e isolada para você registrar suas receitas, despesas e metas.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span data-i18n="privacy_guarantee">Dados 100% isolados por usuário</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: LOGIN / REGISTER / WAITING ROOM -->
+            <div class="lg:col-span-7 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-center">
+                
+                <!-- VIEW A: LOGIN & REGISTER TABS -->
+                <div id="auth-forms-container">
+                    <div class="flex p-1 bg-slate-950 border border-slate-800 rounded-2xl mb-6">
+                        <button type="button" onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-emerald-500 text-slate-950" data-i18n="tab_login">
+                            Entrar na Conta
+                        </button>
+                        <button type="button" onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white" data-i18n="tab_register">
+                            Solicitar Acesso
+                        </button>
+                    </div>
+
+                    <!-- LOGIN FORM -->
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_email">E-mail cadastrado</label>
+                            <input type="email" id="login-email" required placeholder="seu.email@exemplo.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_password">Senha de acesso</label>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span data-i18n="btn_enter">Acessar Meu Painel</span>
+                        </button>
+                    </form>
+
+                    <!-- REGISTER FORM -->
+                    <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_name">Nome completo</label>
+                                <input type="text" id="reg-name" required placeholder="Ex: Maria Oliveira" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_email">E-mail</label>
+                                <input type="email" id="reg-email" required placeholder="seu.email@exemplo.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_create_pass">Criar senha (mín. 6 caracteres)</label>
+                                <input type="password" id="reg-password" minlength="6" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_reason">Indicação / Motivo de uso</label>
+                                <input type="text" id="reg-reason" required placeholder="Ex: Controle pessoal" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+
+                        <div id="register-error-box" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span data-i18n="btn_request">Enviar Solicitação de Acesso</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- VIEW B: WAITING ROOM (PENDING APPROVAL) -->
+                <div id="waiting-room-container" class="hidden text-center py-6 space-y-5">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="clock" class="w-8 h-8"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20" data-i18n="pending_badge">AGUARDANDO LIBERAÇÃO</span>
+                        <h3 class="text-xl font-extrabold text-white" data-i18n="pending_title">Solicitação enviada com sucesso!</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed" data-i18n="pending_desc">
+                            Seu cadastro está na fila de segurança. Assim que a administradora aprovar seu acesso, você poderá entrar com sua conta 100% zerada.
+                        </p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-w-sm mx-auto text-left text-xs space-y-1.5">
+                        <p class="text-slate-400"><span class="text-slate-500" data-i18n="label_user">Usuário:</span> <strong id="pending-user-name" class="text-white"></strong></p>
+                        <p class="text-slate-400"><span class="text-slate-500">E-mail:</span> <strong id="pending-user-email" class="text-cyan-400"></strong></p>
+                    </div>
+                    <button type="button" onclick="backToAuthForms()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-all" data-i18n="btn_back_login">
+                        Voltar para Tela de Login
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD (AUTHENTICATED) -->
+    <main id="main-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- WELCOME & ACCOUNT STATUS BAR -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-extrabold text-base" id="user-avatar-initials">
+                    FG
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-extrabold text-white" id="dashboard-user-greeting">Olá, Fernanda Galvão</h1>
+                        <span id="role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ADMIN SUPREMA</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5" id="dashboard-user-email">fernanda.cristina.galvao@escola.pr.gov.br</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-center">
+                <button type="button" id="btn-toggle-admin-panel" onclick="toggleAdminPanel()" class="hidden px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition-all items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span data-i18n="admin_panel_btn">Central de Aprovações</span>
+                    <span id="pending-count-badge" class="px-1.5 py-0.5 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-extrabold">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ADMIN APPROVAL CENTER (ONLY VISIBLE TO FERNANDA GALVÃO) -->
+        <section id="admin-panel-section" class="hidden bg-slate-900/95 border border-amber-500/30 rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span data-i18n="admin_center_title">Controle de Usuários & Aprovações</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5" data-i18n="admin_center_desc">Aprove ou bloqueie solicitações de acesso. Cada usuário aprovado inicia com painel 100% zerado.</p>
+                </div>
+                <button type="button" onclick="toggleAdminPanel()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-[11px] font-mono uppercase text-slate-400">
+                            <th class="py-2.5 px-3" data-i18n="th_user">Usuário</th>
+                            <th class="py-2.5 px-3" data-i18n="th_reason">Motivo / Indicação</th>
+                            <th class="py-2.5 px-3" data-i18n="th_status">Status</th>
+                            <th class="py-2.5 px-3 text-right" data-i18n="th_actions">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody" class="divide-y divide-slate-800/70 text-xs">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Income -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="card_income">Entradas Totais</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="total-income" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">R$ 0,00</p>
+                <p class="text-[11px] text-slate-500 mt-1.5" data-i18n="card_income_sub">Receitas registradas no período</p>
+            </div>
+
+            <!-- Expenses -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="card_expense">Saídas Totais</span>
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                        <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="total-expense" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-400 tracking-tight">R$ 0,00</p>
+                <p class="text-[11px] text-slate-500 mt-1.5" data-i18n="card_expense_sub">Despesas registradas no período</p>
+            </div>
+
+            <!-- Balance -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-cyan-500/30 rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-lg shadow-cyan-950/20">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300" data-i18n="card_balance">Saldo Atual</span>
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="net-balance" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">R$ 0,00</p>
+                <p id="savings-rate-text" class="text-[11px] text-cyan-400/80 mt-1.5 font-medium">Taxa de economia: 0%</p>
+            </div>
+        </section>
+
+        <!-- NEW TRANSACTION FORM + SAVINGS PIGGY BANK -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- ADD TRANSACTION FORM -->
+            <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i>
+                        <span data-i18n="new_tx_title">Novo Lançamento</span>
+                    </h2>
+                </div>
+
+                <form id="transaction-form" onsubmit="addTransaction(event)" class="space-y-4">
+                    <!-- Type Selector -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="tx-type" value="income" class="peer sr-only" checked>
+                            <div class="py-2.5 px-4 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/15 peer-checked:border-emerald-500 peer-checked:text-emerald-400 font-bold text-xs sm:text-sm text-center transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span data-i18n="type_income">Entrada (+)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="tx-type" value="expense" class="peer sr-only">
+                            <div class="py-2.5 px-4 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-rose-500/15 peer-checked:border-rose-500 peer-checked:text-rose-400 font-bold text-xs sm:text-sm text-center transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                <span data-i18n="type_expense">Saída (-)</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_desc">Descrição</label>
+                            <input type="text" id="tx-desc" required placeholder="Ex: Salário, Mercado, Luz..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_amount">Valor (R$)</label>
+                            <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_category">Categoria</label>
+                            <select id="tx-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                <option value="Salário / Renda">Salário / Renda</option>
+                                <option value="Alimentação">Alimentação</option>
+                                <option value="Moradia & Contas">Moradia & Contas</option>
+                                <option value="Transporte">Transporte</option>
+                                <option value="Saúde & Bem-estar">Saúde & Bem-estar</option>
+                                <option value="Educação">Educação</option>
+                                <option value="Lazer & Compras">Lazer & Compras</option>
+                                <option value="Investimentos">Investimentos</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5" data-i18n="label_date">Data</label>
+                            <input type="date" id="tx-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-emerald-500/15 flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span data-i18n="btn_save_tx">Registrar Lançamento</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- SAVINGS GOAL / COFRINHO -->
+            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="piggy-bank" class="w-5 h-5 text-cyan-400"></i>
+                            <span data-i18n="piggy_title">Cofrinho de Metas</span>
+                        </h2>
+                        <span id="goal-percent-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono text-xs font-bold">0%</span>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800/90 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400" data-i18n="piggy_saved">Guardado:</span>
+                            <strong id="goal-saved-display" class="font-mono text-sm text-emerald-400">R$ 0,00</strong>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400" data-i18n="piggy_target">Meta definida:</span>
+                            <strong id="goal-target-display" class="font-mono text-sm text-white">R$ 0,00</strong>
+                        </div>
+                        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                            <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1" data-i18n="label_set_goal">Definir Meta (R$)</label>
+                            <div class="flex gap-1.5">
+                                <input type="number" id="goal-target-input" min="0" step="10" placeholder="1000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                                <button type="button" onclick="updateGoalTarget()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-bold">OK</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1" data-i18n="label_deposit_goal">Guardar / Retirar (R$)</label>
+                            <div class="flex gap-1.5">
+                                <input type="number" id="goal-deposit-input" step="10" placeholder="50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                                <button type="button" onclick="depositToGoal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="piggy_hint">
+                    Use um valor negativo (ex: -50) para retirar do cofrinho caso precise usar sua reserva.
+                </p>
+            </div>
+        </section>
+
+        <!-- CHARTS + TRANSACTION HISTORY -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Expense Breakdown Chart -->
+            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                <h2 class="text-base font-extrabold text-white flex items-center gap-2 mb-4">
+                    <i data-lucide="pie-chart" class="w-5 h-5 text-cyan-400"></i>
+                    <span data-i18n="chart_title">Gastos por Categoria</span>
+                </h2>
+                <div class="relative h-60 flex items-center justify-center">
+                    <canvas id="expenses-chart"></canvas>
+                    <p id="chart-empty-msg" class="text-xs text-slate-500 text-center absolute" data-i18n="chart_empty">
+                        Nenhuma despesa registrada ainda.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Transaction List -->
+            <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="list-ordered" class="w-5 h-5 text-emerald-400"></i>
+                        <span data-i18n="history_title">Extrato de Movimentações</span>
+                    </h2>
+                    <input type="text" id="search-tx" oninput="renderDashboard()" placeholder="Buscar lançamento..." class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 sm:w-56">
+                </div>
+
+                <div id="transactions-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER WITH CREATOR SIGNATURE -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 py-5 px-4 mt-auto">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-300">Cash<span class="text-emerald-400">Core</span></span>
+                <span>•</span>
+                <span data-i18n="footer_rights">Controle Financeiro Inteligente</span>
+            </div>
+            <div class="text-slate-400 font-medium">
+                <span data-i18n="footer_created_by">Idealizado e criado por</span> <strong class="text-emerald-400">Fernanda Galvão</strong>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CUSTOM CONFIRMATION MODAL (NO alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 id="modal-title" class="text-base font-extrabold text-white">Confirmar ação</h3>
+            <p id="modal-message" class="text-xs text-slate-400 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300" data-i18n="btn_cancel">Cancelar</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950" data-i18n="btn_confirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-emerald-500/40 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION & ADMIN ACCOUNT
+        // ==========================================
+        const ADMIN_EMAIL = 'fernanda.cristina.galvao@escola.pr.gov.br';
+        const ADMIN_NAME = 'Fernanda Galvão';
+
+        // In-memory state (each user starts with an isolated, 100% zeroed account)
+        window.usersRegistry = [
+            {
+                name: ADMIN_NAME,
+                email: ADMIN_EMAIL,
+                password: '', // First login sets or validates admin password seamlessly
+                reason: 'Criadora & Administradora Suprema',
+                status: 'approved',
+                isAdmin: true
+            }
+        ];
+
+        // Per-user isolated financial vaults: { [email]: { transactions: [], goalTarget: 0, goalSaved: 0 } }
+        window.userVaults = {};
+        window.currentUser = null;
+        window.privacyMode = false;
+        window.currentLang = 'pt';
+        window.expensesChartInstance = null;
+
+        function getVault(email) {
+            const key = email.toLowerCase().trim();
+            if (!window.userVaults[key]) {
+                // Every new user starts 100% zeroed
+                window.userVaults[key] = {
+                    transactions: [],
+                    goalTarget: 0,
+                    goalSaved: 0
+                };
+            }
+            return window.userVaults[key];
+        }
+
+        // ==========================================
+        // 2. MULTI-LANGUAGE DICTIONARY (PT, EN, ES, FR, IT)
+        // ==========================================
+        const TRANSLATIONS = {
+            pt: {
+                all_months: 'Todos',
+                export_btn: 'Exportar',
+                demo_btn: 'Exemplo',
+                clear_btn: 'Limpar',
+                logout_btn: 'Sair',
+                manual_badge: 'Manual de Uso & Segurança',
+                manual_title: 'Como funciona o CashCore?',
+                manual_subtitle: 'Leia estas instruções rápidas antes de solicitar seu acesso ao sistema financeiro.',
+                step1_title: 'Solicitação & Identificação',
+                step1_desc: 'Preencha seu nome, e-mail, senha forte e informe quem indicou ou o motivo de uso.',
+                step2_title: 'Aprovação Manual da Criadora',
+                step2_desc: 'Para blindar o sistema contra invasões, cada novo perfil passa pela análise manual da administradora antes de liberar o painel.',
+                step3_title: 'Conta Privada 100% Zerada',
+                step3_desc: 'Após aprovado, sua conta abre totalmente zerada e isolada para você registrar suas receitas, despesas e metas.',
+                privacy_guarantee: 'Dados 100% isolados por usuário',
+                tab_login: 'Entrar na Conta',
+                tab_register: 'Solicitar Acesso',
+                label_email: 'E-mail cadastrado',
+                label_password: 'Senha de acesso',
+                btn_enter: 'Acessar Meu Painel',
+                label_name: 'Nome completo',
+                label_create_pass: 'Criar senha (mín. 6 caracteres)',
+                label_reason: 'Indicação / Motivo de uso',
+                btn_request: 'Enviar Solicitação de Acesso',
+                pending_badge: 'AGUARDANDO LIBERAÇÃO',
+                pending_title: 'Solicitação enviada com sucesso!',
+                pending_desc: 'Seu cadastro está na fila de segurança. Assim que a administradora aprovar seu acesso, você poderá entrar com sua conta 100% zerada.',
+                label_user: 'Usuário:',
+                btn_back_login: 'Voltar para Tela de Login',
+                admin_panel_btn: 'Central de Aprovações',
+                admin_center_title: 'Controle de Usuários & Aprovações',
+                admin_center_desc: 'Aprove ou bloqueie solicitações de acesso. Cada usuário aprovado inicia com painel 100% zerado.',
+                th_user: 'Usuário',
+                th_reason: 'Motivo / Indicação',
+                th_status: 'Status',
+                th_actions: 'Ações',
+                card_income: 'Entradas Totais',
+                card_income_sub: 'Receitas registradas no período',
+                card_expense: 'Saídas Totais',
+                card_expense_sub: 'Despesas registradas no período',
+                card_balance: 'Saldo Atual',
+                new_tx_title: 'Novo Lançamento',
+                type_income: 'Entrada (+)',
+                type_expense: 'Saída (-)',
+                label_desc: 'Descrição',
+                label_amount: 'Valor (R$)',
+                label_category: 'Categoria',
+                label_date: 'Data',
+                btn_save_tx: 'Registrar Lançamento',
+                piggy_title: 'Cofrinho de Metas',
+                piggy_saved: 'Guardado:',
+                piggy_target: 'Meta definida:',
+                label_set_goal: 'Definir Meta (R$)',
+                label_deposit_goal: 'Guardar / Retirar (R$)',
+                piggy_hint: 'Use um valor negativo (ex: -50) para retirar do cofrinho caso precise usar sua reserva.',
+                chart_title: 'Gastos por Categoria',
+                chart_empty: 'Nenhuma despesa registrada ainda.',
+                history_title: 'Extrato de Movimentações',
+                footer_rights: 'Controle Financeiro Inteligente',
+                footer_created_by: 'Idealizado e criado por',
+                btn_cancel: 'Cancelar',
+                btn_confirm: 'Confirmar'
+            },
+            en: {
+                all_months: 'All',
+                export_btn: 'Export',
+                demo_btn: 'Sample',
+                clear_btn: 'Clear',
+                logout_btn: 'Logout',
+                manual_badge: 'User & Security Guide',
+                manual_title: 'How does CashCore work?',
+                manual_subtitle: 'Read these quick instructions before requesting access to the financial system.',
+                step1_title: 'Request & Identification',
+                step1_desc: 'Enter your full name, email, strong password, and reason for using the platform.',
+                step2_title: 'Manual Creator Approval',
+                step2_desc: 'To keep the system secure, every new profile is manually reviewed by the administrator before access is granted.',
+                step3_title: '100% Zeroed Private Account',
+                step3_desc: 'Once approved, your account opens completely clean and isolated so you can track your own finances.',
+                privacy_guarantee: '100% isolated data per user',
+                tab_login: 'Sign In',
+                tab_register: 'Request Access',
+                label_email: 'Registered Email',
+                label_password: 'Password',
+                btn_enter: 'Access My Dashboard',
+                label_name: 'Full Name',
+                label_create_pass: 'Create Password (min. 6 chars)',
+                label_reason: 'Referral / Reason for use',
+                btn_request: 'Submit Access Request',
+                pending_badge: 'PENDING APPROVAL',
+                pending_title: 'Request submitted successfully!',
+                pending_desc: 'Your registration is in the security queue. Once approved by the administrator, you can log in to your clean account.',
+                label_user: 'User:',
+                btn_back_login: 'Back to Login',
+                admin_panel_btn: 'Approval Center',
+                admin_center_title: 'User & Approval Management',
+                admin_center_desc: 'Approve or block access requests. Every approved user starts with a 100% zeroed dashboard.',
+                th_user: 'User',
+                th_reason: 'Reason / Referral',
+                th_status: 'Status',
+                th_actions: 'Actions',
+                card_income: 'Total Income',
+                card_income_sub: 'Recorded income in period',
+                card_expense: 'Total Expenses',
+                card_expense_sub: 'Recorded expenses in period',
+                card_balance: 'Current Balance',
+                new_tx_title: 'New Transaction',
+                type_income: 'Income (+)',
+                type_expense: 'Expense (-)',
+                label_desc: 'Description',
+                label_amount: 'Amount',
+                label_category: 'Category',
+                label_date: 'Date',
+                btn_save_tx: 'Save Transaction',
+                piggy_title: 'Savings Piggy Bank',
+                piggy_saved: 'Saved:',
+                piggy_target: 'Target Goal:',
+                label_set_goal: 'Set Goal',
+                label_deposit_goal: 'Deposit / Withdraw',
+                piggy_hint: 'Use a negative amount (e.g. -50) to withdraw from your savings goal.',
+                chart_title: 'Expenses by Category',
+                chart_empty: 'No expenses recorded yet.',
+                history_title: 'Transaction History',
+                footer_rights: 'Smart Financial Control',
+                footer_created_by: 'Designed and created by',
+                btn_cancel: 'Cancel',
+                btn_confirm: 'Confirm'
+            },
+            es: {
+                all_months: 'Todos',
+                export_btn: 'Exportar',
+                demo_btn: 'Ejemplo',
+                clear_btn: 'Limpiar',
+                logout_btn: 'Salir',
+                manual_badge: 'Manual de Uso y Seguridad',
+                manual_title: '¿Cómo funciona CashCore?',
+                manual_subtitle: 'Lee estas instrucciones rápidas antes de solicitar acceso al sistema financiero.',
+                step1_title: 'Solicitud e Identificación',
+                step1_desc: 'Completa tu nombre, correo, contraseña segura y motivo de uso.',
+                step2_title: 'Aprobación Manual de la Creadora',
+                step2_desc: 'Para proteger el sistema, cada nuevo perfil pasa por la revisión manual de la administradora.',
+                step3_title: 'Cuenta Privada 100% en Cero',
+                step3_desc: 'Una vez aprobado, tu panel inicia totalmente en cero y aislado para tus propios registros.',
+                privacy_guarantee: 'Datos 100% aislados por usuario',
+                tab_login: 'Iniciar Sesión',
+                tab_register: 'Solicitar Acceso',
+                label_email: 'Correo registrado',
+                label_password: 'Contraseña',
+                btn_enter: 'Acceder a Mi Panel',
+                label_name: 'Nombre completo',
+                label_create_pass: 'Crear contraseña (mín. 6 caracteres)',
+                label_reason: 'Referencia / Motivo de uso',
+                btn_request: 'Enviar Solicitud',
+                pending_badge: 'ESPERANDO APROBACIÓN',
+                pending_title: '¡Solicitud enviada con éxito!',
+                pending_desc: 'Tu registro está en espera de aprobación por la administradora.',
+                label_user: 'Usuario:',
+                btn_back_login: 'Volver al Inicio',
+                admin_panel_btn: 'Centro de Aprobaciones',
+                admin_center_title: 'Control de Usuarios y Aprobaciones',
+                admin_center_desc: 'Aprueba o bloquea solicitudes de acceso.',
+                th_user: 'Usuario',
+                th_reason: 'Motivo',
+                th_status: 'Estado',
+                th_actions: 'Acciones',
+                card_income: 'Ingresos Totales',
+                card_income_sub: 'Ingresos registrados',
+                card_expense: 'Gastos Totales',
+                card_expense_sub: 'Gastos registrados',
+                card_balance: 'Saldo Actual',
+                new_tx_title: 'Nuevo Movimiento',
+                type_income: 'Ingreso (+)',
+                type_expense: 'Gasto (-)',
+                label_desc: 'Descripción',
+                label_amount: 'Monto',
+                label_category: 'Categoría',
+                label_date: 'Fecha',
+                btn_save_tx: 'Guardar Movimiento',
+                piggy_title: 'Alcancía de Metas',
+                piggy_saved: 'Ahorrado:',
+                piggy_target: 'Meta:',
+                label_set_goal: 'Definir Meta',
+                label_deposit_goal: 'Guardar / Retirar',
+                piggy_hint: 'Usa un valor negativo (ej: -50) para retirar dinero.',
+                chart_title: 'Gastos por Categoría',
+                chart_empty: 'Aún no hay gastos registrados.',
+                history_title: 'Historial de Movimientos',
+                footer_rights: 'Control Financiero Inteligente',
+                footer_created_by: 'Ideado y creado por',
+                btn_cancel: 'Cancelar',
+                btn_confirm: 'Confirmar'
+            },
+            fr: {
+                all_months: 'Tous',
+                export_btn: 'Exporter',
+                demo_btn: 'Exemple',
+                clear_btn: 'Effacer',
+                logout_btn: 'Quitter',
+                manual_badge: 'Guide d’Utilisation & Sécurité',
+                manual_title: 'Comment fonctionne CashCore ?',
+                manual_subtitle: 'Lisez ces instructions rapides avant de demander l’accès.',
+                step1_title: 'Demande & Identification',
+                step1_desc: 'Indiquez votre nom, e-mail, mot de passe et motif d’utilisation.',
+                step2_title: 'Approbation Manuelle',
+                step2_desc: 'Chaque nouveau profil est vérifié manuellement par l’administratrice.',
+                step3_title: 'Compte Privé à Zéro',
+                step3_desc: 'Une fois approuvé, votre compte démarre à zéro et totalement isolé.',
+                privacy_guarantee: 'Données 100% isolées par utilisateur',
+                tab_login: 'Connexion',
+                tab_register: 'Demander l’Accès',
+                label_email: 'E-mail enregistré',
+                label_password: 'Mot de passe',
+                btn_enter: 'Accéder au Tableau',
+                label_name: 'Nom complet',
+                label_create_pass: 'Créer un mot de passe',
+                label_reason: 'Motif d’utilisation',
+                btn_request: 'Envoyer la Demande',
+                pending_badge: 'EN ATTENTE',
+                pending_title: 'Demande envoyée avec succès !',
+                pending_desc: 'Votre inscription est en attente de validation par l’administratrice.',
+                label_user: 'Utilisateur :',
+                btn_back_login: 'Retour à la Connexion',
+                admin_panel_btn: 'Centre d’Approbation',
+                admin_center_title: 'Gestion des Utilisateurs',
+                admin_center_desc: 'Approuvez ou bloquez les demandes d’accès.',
+                th_user: 'Utilisateur',
+                th_reason: 'Motif',
+                th_status: 'Statut',
+                th_actions: 'Actions',
+                card_income: 'Revenus Totaux',
+                card_income_sub: 'Revenus enregistrés',
+                card_expense: 'Dépenses Totales',
+                card_expense_sub: 'Dépenses enregistrées',
+                card_balance: 'Solde Actuel',
+                new_tx_title: 'Nouvelle Transaction',
+                type_income: 'Revenu (+)',
+                type_expense: 'Dépense (-)',
+                label_desc: 'Description',
+                label_amount: 'Montant',
+                label_category: 'Catégorie',
+                label_date: 'Date',
+                btn_save_tx: 'Enregistrer',
+                piggy_title: 'Tirelire d’Objectifs',
+                piggy_saved: 'Épargné :',
+                piggy_target: 'Objectif :',
+                label_set_goal: 'Définir Objectif',
+                label_deposit_goal: 'Déposer / Retirer',
+                piggy_hint: 'Utilisez une valeur négative (ex: -50) pour retirer.',
+                chart_title: 'Dépenses par Catégorie',
+                chart_empty: 'Aucune dépense enregistrée.',
+                history_title: 'Historique des Transactions',
+                footer_rights: 'Contrôle Financier Intelligent',
+                footer_created_by: 'Conçu et créé par',
+                btn_cancel: 'Annuler',
+                btn_confirm: 'Confirmer'
+            },
+            it: {
+                all_months: 'Tutti',
+                export_btn: 'Esporta',
+                demo_btn: 'Esempio',
+                clear_btn: 'Pulisci',
+                logout_btn: 'Esci',
+                manual_badge: 'Manuale d’Uso e Sicurezza',
+                manual_title: 'Come funziona CashCore?',
+                manual_subtitle: 'Leggi queste brevi istruzioni prima di richiedere l’accesso.',
+                step1_title: 'Richiesta e Identificazione',
+                step1_desc: 'Inserisci nome, email, password e motivo di utilizzo.',
+                step2_title: 'Approvazione Manuale',
+                step2_desc: 'Ogni nuovo profilo viene verificato manualmente dall’amministratrice.',
+                step3_title: 'Account Privato a Zero',
+                step3_desc: 'Una volta approvato, il tuo account parte completamente da zero e isolato.',
+                privacy_guarantee: 'Dati 100% isolati per utente',
+                tab_login: 'Accedi',
+                tab_register: 'Richiedi Accesso',
+                label_email: 'Email registrata',
+                label_password: 'Password',
+                btn_enter: 'Accedi al Pannello',
+                label_name: 'Nome completo',
+                label_create_pass: 'Crea password',
+                label_reason: 'Motivo di utilizzo',
+                btn_request: 'Invia Richiesta',
+                pending_badge: 'IN ATTESA',
+                pending_title: 'Richiesta inviata con successo!',
+                pending_desc: 'La tua registrazione è in attesa di approvazione.',
+                label_user: 'Utente:',
+                btn_back_login: 'Torna al Login',
+                admin_panel_btn: 'Centro Approvazioni',
+                admin_center_title: 'Gestione Utenti e Approvazioni',
+                admin_center_desc: 'Approva o blocca le richieste di accesso.',
+                th_user: 'Utente',
+                th_reason: 'Motivo',
+                th_status: 'Stato',
+                th_actions: 'Azioni',
+                card_income: 'Entrate Totali',
+                card_income_sub: 'Entrate registrate',
+                card_expense: 'Uscite Totali',
+                card_expense_sub: 'Uscite registrate',
+                card_balance: 'Saldo Attuale',
+                new_tx_title: 'Nuova Transazione',
+                type_income: 'Entrata (+)',
+                type_expense: 'Uscita (-)',
+                label_desc: 'Descrizione',
+                label_amount: 'Importo',
+                label_category: 'Categoria',
+                label_date: 'Data',
+                btn_save_tx: 'Salva Transazione',
+                piggy_title: 'Salvadanaio Obiettivi',
+                piggy_saved: 'Risparmiato:',
+                piggy_target: 'Obiettivo:',
+                label_set_goal: 'Imposta Obiettivo',
+                label_deposit_goal: 'Deposita / Preleva',
+                piggy_hint: 'Usa un valore negativo (es. -50) per prelevare.',
+                chart_title: 'Spese per Categoria',
+                chart_empty: 'Nessuna spesa registrata.',
+                history_title: 'Cronologia Movimenti',
+                footer_rights: 'Controllo Finanziario Intelligente',
+                footer_created_by: 'Ideato e creato da',
+                btn_cancel: 'Annulla',
+                btn_confirm: 'Conferma'
+            }
+        };
+
+        window.setLanguage = function(lang) {
+            window.currentLang = lang;
+            ['pt', 'en', 'es', 'fr', 'it'].forEach(code => {
+                const btn = document.getElementById('lang-btn-' + code);
+                if (!btn) return;
+                btn.className = code === lang
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all bg-emerald-500 text-slate-950'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all text-slate-400 hover:text-white';
+            });
+
+            const dict = TRANSLATIONS[lang] || TRANSLATIONS.pt;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            if (window.currentUser) renderDashboard();
+        };
+
+        // ==========================================
+        // 3. AUTHENTICATION & ADMIN APPROVAL LOGIC
+        // ==========================================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+
+            document.getElementById('login-error-box').classList.add('hidden');
+            document.getElementById('register-error-box').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabLogin.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-emerald-500 text-slate-950';
+                tabRegister.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegister.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-cyan-500 text-slate-950';
+                tabLogin.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.toLowerCase().trim();
+            const password = document.getElementById('login-password').value;
+            const errorBox = document.getElementById('login-error-box');
+
+            const user = window.usersRegistry.find(u => u.email.toLowerCase() === email);
+            if (!user) {
+                errorBox.textContent = 'E-mail não encontrado. Clique em "Solicitar Acesso" para criar seu cadastro.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Admin first password setup or check
+            if (user.isAdmin) {
+                if (!user.password) {
+                    user.password = password;
+                } else if (user.password !== password) {
+                    errorBox.textContent = 'Senha incorreta para a conta de Administradora.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+            } else {
+                if (user.password !== password) {
+                    errorBox.textContent = 'Senha incorreta. Verifique e tente novamente.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+                if (user.status === 'pending') {
+                    showWaitingRoom(user);
+                    return;
+                }
+                if (user.status === 'blocked') {
+                    errorBox.textContent = 'Este acesso foi bloqueado pela administradora do sistema.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            errorBox.classList.add('hidden');
+            enterDashboard(user);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.toLowerCase().trim();
+            const password = document.getElementById('reg-password').value;
+            const reason = document.getElementById('reg-reason').value.trim();
+            const errorBox = document.getElementById('register-error-box');
+
+            if (window.usersRegistry.some(u => u.email.toLowerCase() === email)) {
+                errorBox.textContent = 'Este e-mail já possui um cadastro ou solicitação pendente.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = {
+                name,
+                email,
+                password,
+                reason,
+                status: 'pending',
+                isAdmin: false
+            };
+
+            window.usersRegistry.push(newUser);
+            // Initialize clean, zeroed vault for this user
+            getVault(email);
+
+            errorBox.classList.add('hidden');
+            document.getElementById('register-form').reset();
+            showWaitingRoom(newUser);
+        }
+
+        function showWaitingRoom(user) {
+            document.getElementById('auth-forms-container').classList.add('hidden');
+            document.getElementById('waiting-room-container').classList.remove('hidden');
+            document.getElementById('pending-user-name').textContent = user.name;
+            document.getElementById('pending-user-email').textContent = user.email;
+            lucide.createIcons();
+        }
+
+        function backToAuthForms() {
+            document.getElementById('waiting-room-container').classList.add('hidden');
+            document.getElementById('auth-forms-container').classList.remove('hidden');
+            switchAuthTab('login');
+        }
+
+        function enterDashboard(user) {
+            window.currentUser = user;
+            getVault(user.email); // Ensure user has a clean isolated vault
+
+            document.getElementById('auth-portal').classList.add('hidden');
+            document.getElementById('main-dashboard').classList.remove('hidden');
+            const headerControls = document.getElementById('header-controls');
+            headerControls.classList.remove('hidden');
+            headerControls.classList.add('flex');
+
+            // Set user info
+            const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('user-avatar-initials').textContent = initials || 'CC';
+            document.getElementById('dashboard-user-greeting').textContent = `Olá, ${user.name}`;
+            document.getElementById('dashboard-user-email').textContent = user.email;
+
+            const roleBadge = document.getElementById('role-badge');
+            const adminBtn = document.getElementById('btn-toggle-admin-panel');
+            if (user.isAdmin) {
+                roleBadge.textContent = 'ADMIN SUPREMA';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                adminBtn.classList.remove('hidden');
+                adminBtn.classList.add('flex');
+                renderAdminUsers();
+            } else {
+                roleBadge.textContent = 'MEMBRO VERIFICADO';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                adminBtn.classList.add('hidden');
+                adminBtn.classList.remove('flex');
+                document.getElementById('admin-panel-section').classList.add('hidden');
+            }
+
+            // Set default date input to today
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+
+            renderDashboard();
+            lucide.createIcons();
+        }
+
+        function handleLogout() {
+            window.currentUser = null;
+            document.getElementById('main-dashboard').classList.add('hidden');
+            const headerControls = document.getElementById('header-controls');
+            headerControls.classList.add('hidden');
+            headerControls.classList.remove('flex');
+            document.getElementById('auth-portal').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            backToAuthForms();
+        }
+
+        // ==========================================
+        // 4. ADMIN PANEL FUNCTIONS
+        // ==========================================
+        function toggleAdminPanel() {
+            const panel = document.getElementById('admin-panel-section');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                renderAdminUsers();
+            }
+        }
+
+        function renderAdminUsers() {
+            const tbody = document.getElementById('admin-users-tbody');
+            const pendingCount = window.usersRegistry.filter(u => u.status === 'pending').length;
+            document.getElementById('pending-count-badge').textContent = pendingCount;
+
+            tbody.innerHTML = window.usersRegistry.map(user => {
+                let statusBadge = '';
+                if (user.isAdmin) {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold">ADMINISTRADORA</span>';
+                } else if (user.status === 'approved') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">APROVADO</span>';
+                } else if (user.status === 'pending') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px] font-bold">PENDENTE</span>';
+                } else {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-mono text-[10px] font-bold">BLOQUEADO</span>';
+                }
+
+                const actions = user.isAdmin
+                    ? '<span class="text-slate-500 text-[11px]">Conta Principal</span>'
+                    : `
+                        <div class="inline-flex gap-1.5">
+                            <button type="button" onclick="setUserStatus('${user.email}', 'approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-[11px] transition-all">Aprovar</button>
+                            <button type="button" onclick="setUserStatus('${user.email}', 'blocked')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white font-bold text-[11px] transition-all">Bloquear</button>
+                        </div>
+                    `;
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="py-3 px-3">
+                            <div class="font-bold text-white">${escapeHtml(user.name)}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(user.email)}</div>
+                        </td>
+                        <td class="py-3 px-3 text-slate-300">${escapeHtml(user.reason || '-')}</td>
+                        <td class="py-3 px-3">${statusBadge}</td>
+                        <td class="py-3 px-3 text-right">${actions}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setUserStatus(email, newStatus) {
+            const target = window.usersRegistry.find(u => u.email === email);
+            if (!target || target.isAdmin) return;
+            target.status = newStatus;
+            if (newStatus === 'approved') {
+                // Ensure approved user starts with 100% zeroed vault
+                getVault(email);
+            }
+            renderAdminUsers();
+            showToast(newStatus === 'approved' ? `Acesso liberado para ${target.name}!` : `Acesso bloqueado para ${target.name}.`);
+        }
+
+        // ==========================================
+        // 5. FINANCIAL DASHBOARD & VAULT LOGIC
+        // ==========================================
+        function formatCurrency(value) {
+            if (window.privacyMode) return 'R$ ••••••';
+            return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function togglePrivacyMode() {
+            window.privacyMode = !window.privacyMode;
+            const icon = document.getElementById('privacy-icon');
+            icon.setAttribute('data-lucide', window.privacyMode ? 'eye-off' : 'eye');
+            lucide.createIcons();
+            renderDashboard();
+        }
+
+        function clearMonthFilter() {
+            document.getElementById('month-filter').value = '';
+            renderDashboard();
+        }
+
+        function addTransaction(event) {
+            event.preventDefault();
+            if (!window.currentUser) return;
+
+            const vault = getVault(window.currentUser.email);
+            const type = document.querySelector('input[name="tx-type"]:checked').value;
+            const desc = document.getElementById('tx-desc').value.trim();
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const category = document.getElementById('tx-category').value;
+            const date = document.getElementById('tx-date').value;
+
+            if (!desc || isNaN(amount) || amount <= 0 || !date) return;
+
+            vault.transactions.unshift({
+                id: Date.now(),
+                type,
+                desc,
+                amount,
+                category,
+                date
+            });
+
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-amount').value = '';
+            renderDashboard();
+            showToast('Lançamento registrado na sua conta!');
+        }
+
+        function deleteTransaction(id) {
+            if (!window.currentUser) return;
+            const vault = getVault(window.currentUser.email);
+            vault.transactions = vault.transactions.filter(t => t.id !== id);
+            renderDashboard();
+            showToast('Lançamento removido.');
+        }
+
+        function updateGoalTarget() {
+            if (!window.currentUser) return;
+            const val = parseFloat(document.getElementById('goal-target-input').value);
+            if (isNaN(val) || val < 0) return;
+            const vault = getVault(window.currentUser.email);
+            vault.goalTarget = val;
+            document.getElementById('goal-target-input').value = '';
+            renderDashboard();
+            showToast('Meta do cofrinho atualizada!');
+        }
+
+        function depositToGoal() {
+            if (!window.currentUser) return;
+            const val = parseFloat(document.getElementById('goal-deposit-input').value);
+            if (isNaN(val) || val === 0) return;
+            const vault = getVault(window.currentUser.email);
+            vault.goalSaved = Math.max(0, vault.goalSaved + val);
+            document.getElementById('goal-deposit-input').value = '';
+            renderDashboard();
+            showToast(val > 0 ? 'Valor guardado no cofrinho!' : 'Valor retirado do cofrinho.');
+        }
+
+        function renderDashboard() {
+            if (!window.currentUser) return;
+            const vault = getVault(window.currentUser.email);
+            const monthFilter = document.getElementById('month-filter').value;
+            const searchQuery = (document.getElementById('search-tx').value || '').toLowerCase().trim();
+
+            const filtered = vault.transactions.filter(tx => {
+                const matchesMonth = !monthFilter || tx.date.startsWith(monthFilter);
+                const matchesSearch = !searchQuery ||
+                    tx.desc.toLowerCase().includes(searchQuery) ||
+                    tx.category.toLowerCase().includes(searchQuery);
+                return matchesMonth && matchesSearch;
+            });
+
+            const totalIncome = filtered.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = filtered.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const balance = totalIncome - totalExpense;
+            const savingsRate = totalIncome > 0 ? Math.max(0, Math.round(((totalIncome - totalExpense) / totalIncome) * 100)) : 0;
+
+            document.getElementById('total-income').textContent = formatCurrency(totalIncome);
+            document.getElementById('total-expense').textContent = formatCurrency(totalExpense);
+            const balanceEl = document.getElementById('net-balance');
+            balanceEl.textContent = formatCurrency(balance);
+            balanceEl.className = balance < 0
+                ? 'text-2xl sm:text-3xl font-extrabold font-mono text-rose-400 tracking-tight'
+                : 'text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight';
+            document.getElementById('savings-rate-text').textContent = `Taxa de economia: ${savingsRate}%`;
+
+            // Savings Goal
+            document.getElementById('goal-saved-display').textContent = formatCurrency(vault.goalSaved);
+            document.getElementById('goal-target-display').textContent = formatCurrency(vault.goalTarget);
+            const pct = vault.goalTarget > 0 ? Math.min(100, Math.round((vault.goalSaved / vault.goalTarget) * 100)) : 0;
+            document.getElementById('goal-percent-badge').textContent = `${pct}%`;
+            document.getElementById('goal-progress-bar').style.width = `${pct}%`;
+
+            // Transactions List
+            const listEl = document.getElementById('transactions-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
+                        Nenhum lançamento registrado nesta conta ainda. Use o formulário acima para começar!
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = filtered.map(tx => {
+                    const isInc = tx.type === 'income';
+                    const formattedDate = tx.date.split('-').reverse().join('/');
+                    return `
+                        <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:border-slate-700 transition-all">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl ${isInc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'} flex items-center justify-center shrink-0">
+                                    <i data-lucide="${isInc ? 'arrow-up-right' : 'arrow-down-right'}" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(tx.desc)}</p>
+                                    <p class="text-[11px] text-slate-400">${escapeHtml(tx.category)} • ${formattedDate}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <span class="text-xs sm:text-sm font-mono font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+                                    ${isInc ? '+' : '-'} ${formatCurrency(tx.amount)}
+                                </span>
+                                <button type="button" onclick="deleteTransaction(${tx.id})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Excluir">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderExpensesChart(filtered);
+            lucide.createIcons();
+        }
+
+        function renderExpensesChart(transactions) {
+            const canvas = document.getElementById('expenses-chart');
+            const emptyMsg = document.getElementById('chart-empty-msg');
+            const expenses = transactions.filter(t => t.type === 'expense');
+
+            if (window.expensesChartInstance) {
+                window.expensesChartInstance.destroy();
+                window.expensesChartInstance = null;
+            }
+
+            if (expenses.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            const byCategory = {};
+            expenses.forEach(e => {
+                byCategory[e.category] = (byCategory[e.category] || 0) + e.amount;
+            });
+
+            window.expensesChartInstance = new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(byCategory),
+                    datasets: [{
+                        data: Object.values(byCategory),
+                        backgroundColor: ['#10b981', '#06b6d4', '#f43f5e', '#f59e0b', '#8b5cf6', '#ec4899', '#3b82f6'],
+                        borderColor: '#0f172a',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' }, boxWidth: 12 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 6. EXPORT, SAMPLE DATA & MODAL HELPERS
+        // ==========================================
+        function exportToCSV() {
+            if (!window.currentUser) return;
+            const vault = getVault(window.currentUser.email);
+            if (vault.transactions.length === 0) {
+                showToast('Não há lançamentos para exportar.');
+                return;
+            }
+            const headers = ['Data,Tipo,Categoria,Descricao,Valor'];
+            const rows = vault.transactions.map(t =>
+                `${t.date},${t.type === 'income' ? 'Entrada' : 'Saida'},"${t.category}","${t.desc.replace(/"/g, '""')}",${t.amount.toFixed(2)}`
+            );
+            const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `cashcore_${window.currentUser.email.split('@')[0]}.csv`;
+            link.click();
+            showToast('Arquivo CSV exportado!');
+        }
+
+        function askResetToDemo() {
+            openModal(
+                'Carregar dados de exemplo?',
+                'Isso adicionará alguns lançamentos fictícios apenas na sua conta atual para você testar os gráficos.',
+                () => {
+                    const vault = getVault(window.currentUser.email);
+                    const today = new Date().toISOString().split('T')[0];
+                    vault.transactions = [
+                        { id: 1, type: 'income', desc: 'Salário Mensal', amount: 3500, category: 'Salário / Renda', date: today },
+                        { id: 2, type: 'expense', desc: 'Supermercado', amount: 640, category: 'Alimentação', date: today },
+                        { id: 3, type: 'expense', desc: 'Energia & Internet', amount: 280, category: 'Moradia & Contas', date: today },
+                        { id: 4, type: 'expense', desc: 'Transporte', amount: 190, category: 'Transporte', date: today }
+                    ];
+                    vault.goalTarget = 2000;
+                    vault.goalSaved = 750;
+                    renderDashboard();
+                    showToast('Dados de exemplo carregados!');
+                }
+            );
+        }
+
+        function askClearAll() {
+            openModal(
+                'Zerar todos os dados?',
+                'Todos os seus lançamentos e o saldo do cofrinho serão apagados e voltarão para R$ 0,00.',
+                () => {
+                    const vault = getVault(window.currentUser.email);
+                    vault.transactions = [];
+                    vault.goalTarget = 0;
+                    vault.goalSaved = 0;
+                    renderDashboard();
+                    showToast('Sua conta foi zerada com sucesso.');
+                }
+            );
+        }
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Initialize icons on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
